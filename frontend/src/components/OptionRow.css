@@ -1,0 +1,235 @@
+.option-row {
+  display: grid;
+  grid-template-columns: 1fr 150px 1fr;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  transition: all 0.2s ease;
+}
+
+.option-row:hover {
+  background: #f9fafb;
+}
+
+.option-row.atm-row {
+  background: linear-gradient(90deg, #fff3e0 0%, #ffe0b2 50%, #fff3e0 100%);
+  border-top: 2px solid #ff9800;
+  border-bottom: 2px solid #ff9800;
+}
+
+.option-row.atm-row:hover {
+  background: linear-gradient(90deg, #ffe0b2 0%, #ffcc80 50%, #ffe0b2 100%);
+}
+
+.call-side,
+.put-side {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px;
+  align-items: center;
+  padding: 12px 20px;
+  gap: 10px;
+}
+
+.put-side {
+  grid-template-columns: 120px 1fr 80px;
+}
+
+.lots-input-container {
+  display: flex;
+  justify-content: center;
+}
+
+.lots-input {
+  width: 60px;
+  padding: 8px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.lots-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.ltp-display {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #999;
+  padding: 8px;
+  border-radius: 6px;
+  background: #f5f5f5;
+  transition: all 0.3s ease;
+}
+
+.ltp-display.active {
+  color: #1e3c72;
+  background: #e3f2fd;
+  animation: ltpUpdate 0.5s ease;
+}
+
+@keyframes ltpUpdate {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.buy-button,
+.sell-button {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 45px;
+}
+
+.buy-button {
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+}
+
+.buy-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+}
+
+.sell-button {
+  background: linear-gradient(135deg, #f44336 0%, #da190b 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(244, 67, 54, 0.3);
+}
+
+.sell-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #da190b 0%, #c41c0c 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(244, 67, 54, 0.4);
+}
+
+.buy-button:active:not(:disabled),
+.sell-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.buy-button:disabled,
+.sell-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.strike-price {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+  padding: 12px;
+  position: relative;
+}
+
+.strike-price.atm-strike {
+  color: #ff9800;
+  font-size: 20px;
+}
+
+.atm-badge {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: #ff9800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .option-row {
+    grid-template-columns: 1fr 120px 1fr;
+  }
+  
+  .call-side,
+  .put-side {
+    grid-template-columns: 60px 1fr 100px;
+    padding: 10px;
+    gap: 8px;
+  }
+  
+  .put-side {
+    grid-template-columns: 100px 1fr 60px;
+  }
+  
+  .lots-input {
+    width: 50px;
+    padding: 6px;
+    font-size: 13px;
+  }
+  
+  .ltp-display {
+    font-size: 14px;
+  }
+  
+  .buy-button,
+  .sell-button {
+    padding: 8px 0;
+    font-size: 13px;
+    min-width: 40px;
+  }
+  
+  .strike-price {
+    font-size: 16px;
+  }
+  
+  .strike-price.atm-strike {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .call-side,
+  .put-side {
+    padding: 8px;
+    gap: 6px;
+  }
+  
+  .lots-input {
+    width: 45px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  
+  .ltp-display {
+    font-size: 13px;
+    padding: 6px;
+  }
+  
+  .buy-button,
+  .sell-button {
+    padding: 7px 0;
+    font-size: 12px;
+    min-width: 35px;
+  }
+  
+  .action-buttons {
+    gap: 6px;
+  }
+}
+
