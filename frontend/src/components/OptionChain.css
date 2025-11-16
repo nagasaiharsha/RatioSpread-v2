@@ -90,13 +90,13 @@
 .call-side-subheader,
 .put-side-subheader {
   display: grid;
-  grid-template-columns: 80px 1fr 120px;
+  grid-template-columns: 80px 100px 100px 150px;
   align-items: center;
   padding: 0 20px;
 }
 
 .put-side-subheader {
-  grid-template-columns: 120px 1fr 80px;
+  grid-template-columns: 150px 100px 100px 80px;
 }
 
 .strike-subheader {

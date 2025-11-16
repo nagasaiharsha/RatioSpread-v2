@@ -7,6 +7,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
   const [symbol, setSymbol] = useState('NIFTY');
   const [expiry, setExpiry] = useState('26DEC25');  // Updated to current expiry
   const [strikes, setStrikes] = useState([]);
+  const [spreadRatio, setSpreadRatio] = useState(5);  // Default spread ratio
 
   // Generate strikes based on spot price
   useEffect(() => {
@@ -93,6 +94,18 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
           <label>ATM Strike:</label>
           <div className="atm-display">{getATMStrike()}</div>
         </div>
+        
+        <div className="control-group">
+          <label>Spread Ratio:</label>
+          <input 
+            type="number" 
+            value={spreadRatio}
+            onChange={(e) => setSpreadRatio(parseInt(e.target.value) || 5)}
+            className="control-input"
+            min="1"
+            step="1"
+          />
+        </div>
       </div>
 
       <div className="option-chain-table">
@@ -112,6 +125,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
           <div className="call-side-subheader">
             <span className="col-lots">Lots</span>
             <span className="col-ltp">LTP</span>
+            <span className="col-premium">Premium</span>
             <span className="col-actions">Action</span>
           </div>
           <div className="strike-subheader">
@@ -119,6 +133,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
           </div>
           <div className="put-side-subheader">
             <span className="col-actions">Action</span>
+            <span className="col-premium">Premium</span>
             <span className="col-ltp">LTP</span>
             <span className="col-lots">Lots</span>
           </div>
@@ -134,6 +149,11 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
             const callData = marketData[`${strike}CE`] || { ltp: 0 };
             const putData = marketData[`${strike}PE`] || { ltp: 0 };
             
+            // Get ATM data for combined premium calculation
+            const atmStrike = getATMStrike();
+            const atmCallData = marketData[`${atmStrike}CE`] || { ltp: 0 };
+            const atmPutData = marketData[`${atmStrike}PE`] || { ltp: 0 };
+            
             return (
               <OptionRow
                 key={strike}
@@ -143,6 +163,9 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
                 putSymbol={putSymbol}
                 callLTP={callData.ltp}
                 putLTP={putData.ltp}
+                atmCallLTP={atmCallData.ltp}
+                atmPutLTP={atmPutData.ltp}
+                spreadRatio={spreadRatio}
                 onPlaceOrder={onPlaceOrder}
                 isLoggedIn={isLoggedIn}
               />
