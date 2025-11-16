@@ -31,6 +31,7 @@ function App() {
         const message = JSON.parse(event.data);
         
         if (message.type === 'market_data') {
+          console.log('Received market data:', message.data);
           setMarketData(prev => ({
             ...prev,
             [message.data.security_id]: message.data
@@ -63,23 +64,24 @@ function App() {
     };
   }, []);
 
-  // Login to Shoonya
+  // Verify Dhan authentication
   const handleLogin = async () => {
     try {
       const response = await axios.post(`${API_URL}/api/login`);
       if (response.data.status === 'success') {
         setIsLoggedIn(true);
-        alert('Login successful!');
+        alert('Dhan authentication verified!');
       }
     } catch (error) {
-      console.error('Login failed:', error);
-      alert('Login failed: ' + (error.response?.data?.detail || error.message));
+      console.error('Login check failed:', error);
+      alert('Login check failed: ' + (error.response?.data?.detail || error.message));
     }
   };
 
   // Subscribe to instruments
   const subscribeToInstruments = useCallback((instruments) => {
     if (wsConnection && wsConnection.readyState === WebSocket.OPEN) {
+      console.log('Subscribing to instruments:', instruments);
       wsConnection.send(JSON.stringify({
         type: 'subscribe',
         instruments: instruments
@@ -98,7 +100,18 @@ function App() {
       }
     } catch (error) {
       console.error('Order placement failed:', error);
-      alert('Order failed: ' + (error.response?.data?.detail || error.message));
+      console.error('Full error object:', error.response?.data);
+      
+      // Better error message handling
+      let errorMsg = 'Order failed: ';
+      if (error.response?.data?.detail) {
+        const detail = error.response.data.detail;
+        errorMsg += typeof detail === 'object' ? JSON.stringify(detail, null, 2) : detail;
+      } else {
+        errorMsg += error.message;
+      }
+      
+      alert(errorMsg);
     }
   };
 

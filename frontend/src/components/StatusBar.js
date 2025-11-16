@@ -11,7 +11,7 @@ function StatusBar({ isConnected, isLoggedIn }) {
       
       <div className="status-item">
         <span className={`status-dot ${isLoggedIn ? 'connected' : 'disconnected'}`}></span>
-        <span>Shoonya: {isLoggedIn ? 'Logged In' : 'Not Logged In'}</span>
+        <span>Dhan: {isLoggedIn ? 'Connected' : 'Not Connected'}</span>
       </div>
       
       <div className="status-item">
@@ -21,7 +21,7 @@ function StatusBar({ isConnected, isLoggedIn }) {
       
       <div className="status-item">
         <span className="status-label">Order Execution:</span>
-        <span className="status-value">Shoonya API</span>
+        <span className="status-value">Dhan API</span>
       </div>
     </div>
   );

@@ -136,32 +136,34 @@ async def root():
 
 
 @app.post("/api/login")
-async def login(request: LoginRequest):
-    """Login to Shoonya API"""
+async def login():
+    """Login - For Dhan, authentication is done via access token (no login required)"""
     try:
-        response = shoonya_client.login()
-        
-        if response.get("stat") == "Ok":
-            return {
-                "status": "success",
-                "message": "Login successful",
-                "session_token": response.get("susertoken")
-            }
-        else:
+        # Dhan uses access token authentication, no separate login needed
+        # Just verify that the credentials are configured
+        if not settings.dhan_access_token or not settings.dhan_client_id:
             raise HTTPException(
                 status_code=401,
-                detail=response.get("emsg", "Login failed")
+                detail="Dhan credentials not configured. Please check DHAN_CLIENT_ID and DHAN_ACCESS_TOKEN in .env file"
             )
+        
+        return {
+            "status": "success",
+            "message": "Dhan authentication ready (token-based)",
+            "client_id": settings.dhan_client_id
+        }
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Login error: {e}")
+        logger.error(f"Login check error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/api/order", response_model=OrderResponse)
 async def place_order(order: OrderRequest):
-    """Place an order via Shoonya API"""
+    """Place an order via Dhan API"""
     try:
-        response = shoonya_client.place_order(
+        response = dhan_client.place_order(
             exchange=order.exchange,
             tradingsymbol=order.tradingsymbol,
             transaction_type=order.transaction_type,
@@ -169,14 +171,14 @@ async def place_order(order: OrderRequest):
             price=order.price,
             product=order.product,
             order_type=order.order_type,
-            retention=order.retention,
+            validity=order.retention,  # Dhan uses 'validity' instead of 'retention'
             remarks=order.remarks
         )
         
         if response.get("stat") == "Ok":
             return OrderResponse(
                 status="success",
-                message="Order placed successfully",
+                message="Order placed successfully via Dhan",
                 order_id=response.get("norenordno")
             )
         else:
@@ -193,14 +195,14 @@ async def place_order(order: OrderRequest):
 
 @app.get("/api/positions")
 async def get_positions():
-    """Get current positions"""
+    """Get current positions from Dhan"""
     try:
-        response = shoonya_client.get_positions()
+        response = dhan_client.get_positions()
         
         if response.get("stat") == "Ok":
             return {
                 "status": "success",
-                "data": response
+                "data": response.get("data", [])
             }
         else:
             raise HTTPException(
@@ -216,14 +218,14 @@ async def get_positions():
 
 @app.get("/api/orderbook")
 async def get_orderbook():
-    """Get order book"""
+    """Get order book from Dhan"""
     try:
-        response = shoonya_client.get_order_book()
+        response = dhan_client.get_order_book()
         
         if response.get("stat") == "Ok":
             return {
                 "status": "success",
-                "data": response
+                "data": response.get("data", [])
             }
         else:
             raise HTTPException(
@@ -288,6 +290,21 @@ async def get_market_data():
         "status": "success",
         "data": market_data_cache
     }
+
+
+@app.get("/api/search-instruments")
+async def search_instruments(keyword: str, limit: int = 20):
+    """Search for instruments by keyword"""
+    try:
+        from instrument_master import instrument_master
+        results = instrument_master.search_instruments(keyword, limit)
+        return {
+            "status": "success",
+            "data": results
+        }
+    except Exception as e:
+        logger.error(f"Search instruments error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 if __name__ == "__main__":

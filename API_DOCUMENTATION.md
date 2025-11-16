@@ -7,7 +7,7 @@
 
 ## Authentication
 
-Most endpoints require Shoonya login. Call `/api/login` first to establish a session.
+This API uses **Dhan token-based authentication**. Configure `DHAN_CLIENT_ID` and `DHAN_ACCESS_TOKEN` in your `.env` file. Call `/api/login` to verify authentication is configured correctly.
 
 ---
 
@@ -30,9 +30,9 @@ Check if the server is running.
 
 ---
 
-### 2. Login to Shoonya
+### 2. Verify Dhan Authentication
 
-Login to Shoonya API using credentials from `.env` file.
+Verify that Dhan credentials are configured correctly.
 
 **Endpoint**: `POST /api/login`
 
@@ -42,28 +42,28 @@ Login to Shoonya API using credentials from `.env` file.
 ```json
 {
   "status": "success",
-  "message": "Login successful",
-  "session_token": "YOUR_SESSION_TOKEN"
+  "message": "Dhan authentication ready (token-based)",
+  "client_id": "YOUR_CLIENT_ID"
 }
 ```
 
 **Error Response**:
 ```json
 {
-  "detail": "Login failed: Invalid credentials"
+  "detail": "Dhan credentials not configured. Please check DHAN_CLIENT_ID and DHAN_ACCESS_TOKEN in .env file"
 }
 ```
 
 **HTTP Status Codes**:
 - `200`: Success
-- `401`: Unauthorized (invalid credentials)
+- `401`: Unauthorized (credentials not configured)
 - `500`: Server error
 
 ---
 
 ### 3. Place Order
 
-Place a buy or sell order.
+Place a buy or sell order via Dhan API.
 
 **Endpoint**: `POST /api/order`
 
@@ -72,32 +72,32 @@ Place a buy or sell order.
 {
   "exchange": "NFO",
   "tradingsymbol": "NIFTY24NOV21000CE",
-  "transaction_type": "B",
+  "transaction_type": "BUY",
   "quantity": 50,
   "price": 0,
-  "product": "NRML",
-  "order_type": "MKT",
+  "product": "MARGIN",
+  "order_type": "MARKET",
   "retention": "DAY",
   "remarks": "Ratio spread entry"
 }
 ```
 
 **Parameters**:
-- `exchange` (string): Exchange segment (NFO for options)
+- `exchange` (string): Exchange segment (NSE, BSE, NFO, BFO, MCX)
 - `tradingsymbol` (string): Trading symbol (e.g., NIFTY24NOV21000CE)
-- `transaction_type` (string): "B" for Buy, "S" for Sell
+- `transaction_type` (string): "BUY" or "SELL" (also accepts "B" or "S")
 - `quantity` (integer): Number of lots (must be > 0)
 - `price` (float): Order price (0 for market order)
-- `product` (string): Product type (NRML/MIS/CNC)
-- `order_type` (string): Order type (MKT/LMT/SL-MKT/SL-LMT)
+- `product` (string): Product type (MARGIN/INTRADAY/CNC)
+- `order_type` (string): Order type (MARKET/LIMIT/STOP_LOSS)
 - `retention` (string): Order validity (DAY/IOC)
-- `remarks` (string): Optional order remarks
+- `remarks` (string): Optional order remarks/tag
 
 **Response**:
 ```json
 {
   "status": "success",
-  "message": "Order placed successfully",
+  "message": "Order placed successfully via Dhan",
   "order_id": "24112800012345"
 }
 ```

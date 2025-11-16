@@ -2,6 +2,7 @@ import hashlib
 import requests
 import json
 import logging
+import pyotp
 from typing import Optional, Dict, Any
 from config import settings
 
@@ -21,6 +22,7 @@ class ShoonyaClient:
         self.vendor_code = settings.shoonya_vendor_code
         self.api_key = settings.shoonya_api_key
         self.imei = settings.shoonya_imei
+        self.totp_secret = settings.shoonya_totp_secret
         
     def _make_request(self, endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Make HTTP request to Shoonya API"""
@@ -41,12 +43,19 @@ class ShoonyaClient:
         app_key_hash = f"{self.user_id}|{self.api_key}"
         app_key = hashlib.sha256(app_key_hash.encode()).hexdigest()
         
+        # Generate TOTP
+        try:
+            totp = pyotp.TOTP(self.totp_secret).now()
+        except Exception as e:
+            logger.error(f"Failed to generate TOTP: {e}")
+            return {"stat": "Not_Ok", "emsg": "Invalid TOTP secret"}
+
         payload = {
             "source": "API",
             "apkversion": "1.0.0",
             "uid": self.user_id,
             "pwd": pwd_hash,
-            "factor2": "second_factor",
+            "factor2": totp,
             "vc": self.vendor_code,
             "appkey": app_key,
             "imei": self.imei

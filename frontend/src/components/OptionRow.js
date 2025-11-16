@@ -13,6 +13,9 @@ function OptionRow({
 }) {
   const [callLots, setCallLots] = useState(1);
   const [putLots, setPutLots] = useState(1);
+  
+  // NIFTY lot size is 75
+  const LOT_SIZE = 75;
 
   const handleBuyCall = () => {
     if (!isLoggedIn) {
@@ -24,7 +27,7 @@ function OptionRow({
       exchange: 'NFO',
       tradingsymbol: callSymbol,
       transaction_type: 'B',
-      quantity: callLots,
+      quantity: callLots * LOT_SIZE,  // Convert lots to quantity
       price: 0,
       product: 'NRML',
       order_type: 'MKT'
@@ -43,7 +46,7 @@ function OptionRow({
       exchange: 'NFO',
       tradingsymbol: callSymbol,
       transaction_type: 'S',
-      quantity: callLots,
+      quantity: callLots * LOT_SIZE,  // Convert lots to quantity
       price: 0,
       product: 'NRML',
       order_type: 'MKT'
@@ -62,7 +65,7 @@ function OptionRow({
       exchange: 'NFO',
       tradingsymbol: putSymbol,
       transaction_type: 'B',
-      quantity: putLots,
+      quantity: putLots * LOT_SIZE,  // Convert lots to quantity
       price: 0,
       product: 'NRML',
       order_type: 'MKT'
@@ -81,7 +84,7 @@ function OptionRow({
       exchange: 'NFO',
       tradingsymbol: putSymbol,
       transaction_type: 'S',
-      quantity: putLots,
+      quantity: putLots * LOT_SIZE,  // Convert lots to quantity
       price: 0,
       product: 'NRML',
       order_type: 'MKT'

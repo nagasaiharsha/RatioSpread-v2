@@ -3,9 +3,9 @@ import './OptionChain.css';
 import OptionRow from './OptionRow';
 
 function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLoggedIn }) {
-  const [spotPrice, setSpotPrice] = useState(21000);
+  const [spotPrice, setSpotPrice] = useState(24000);
   const [symbol, setSymbol] = useState('NIFTY');
-  const [expiry, setExpiry] = useState('28NOV24');
+  const [expiry, setExpiry] = useState('26DEC25');  // Updated to current expiry
   const [strikes, setStrikes] = useState([]);
 
   // Generate strikes based on spot price
@@ -74,7 +74,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
             value={expiry}
             onChange={(e) => setExpiry(e.target.value.toUpperCase())}
             className="control-input"
-            placeholder="28NOV24"
+            placeholder="26DEC25"
           />
         </div>
         

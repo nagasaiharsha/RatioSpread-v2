@@ -13,7 +13,7 @@ function Header({ isLoggedIn, onLogin }) {
         <div className="header-right">
           {!isLoggedIn ? (
             <button className="login-button" onClick={onLogin}>
-              🔐 Login to Shoonya
+              🔗 Connect to Dhan
             </button>
           ) : (
             <div className="login-status">
