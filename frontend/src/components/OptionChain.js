@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import './OptionChain.css';
 import OptionRow from './OptionRow';
+import axios from 'axios';
+
+const API_URL = 'http://localhost:8000';
 
 function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLoggedIn }) {
   const [spotPrice, setSpotPrice] = useState(24000);
@@ -8,13 +11,10 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
   const [expiry, setExpiry] = useState('26DEC25');  // Updated to current expiry
   const [strikes, setStrikes] = useState([]);
   const [spreadRatio, setSpreadRatio] = useState(5);  // Default spread ratio
+  const [securityIdMap, setSecurityIdMap] = useState({});  // Maps display symbols to security IDs
+  const [isLoadingSecurityIds, setIsLoadingSecurityIds] = useState(false);
 
-  // Generate strikes based on spot price
-  useEffect(() => {
-    generateStrikes(spotPrice);
-  }, [spotPrice]);
-
-  const generateStrikes = (spot) => {
+  const generateStrikes = async (spot) => {
     const atmStrike = Math.round(spot / 50) * 50; // Round to nearest 50
     const strikeList = [];
     
@@ -33,16 +33,47 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
     
     setStrikes(strikeList);
     
-    // Subscribe to these instruments
-    // Note: You'll need to map strikes to actual security IDs from Dhan
-    // This is a placeholder - in production, you'd fetch instrument tokens
-    const instruments = strikeList.flatMap(strike => [
-      { ExchangeSegment: 2, SecurityId: `${strike}CE` }, // Call
-      { ExchangeSegment: 2, SecurityId: `${strike}PE` }  // Put
-    ]);
-    
-    subscribeToInstruments(instruments);
+    // Fetch real security IDs from backend
+    try {
+      setIsLoadingSecurityIds(true);
+      const strikesParam = strikeList.join(',');
+      const response = await axios.get(`${API_URL}/api/option-chain-security-ids`, {
+        params: {
+          symbol: symbol,
+          expiry: expiry,
+          strikes: strikesParam
+        }
+      });
+      
+      if (response.data.status === 'success') {
+        const secIdMap = response.data.data;
+        setSecurityIdMap(secIdMap);
+        
+        // Subscribe to instruments using real security IDs
+        const instruments = Object.entries(secIdMap || {}).map(([displaySymbol, securityId]) => ({
+          ExchangeSegment: 2,  // NSE_FNO
+          SecurityId: securityId
+        }));
+        
+        if (instruments.length > 0) {
+          subscribeToInstruments(instruments);
+        } else {
+          console.warn('No security IDs found for the given strikes. Check if instrument master is loaded.');
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch security IDs:', error);
+      console.error('Will not be able to receive market data without valid security IDs');
+    } finally {
+      setIsLoadingSecurityIds(false);
+    }
   };
+
+  // Generate strikes based on spot price, symbol, or expiry changes
+  useEffect(() => {
+    generateStrikes(spotPrice);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spotPrice, symbol, expiry]);
 
   const handleSpotPriceChange = (e) => {
     const value = parseFloat(e.target.value);
@@ -106,6 +137,13 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
             step="1"
           />
         </div>
+
+        {isLoadingSecurityIds && (
+          <div className="control-group">
+            <label>Status:</label>
+            <div className="loading-indicator">Loading instruments...</div>
+          </div>
+        )}
       </div>
 
       <div className="option-chain-table">
@@ -165,6 +203,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
                 putLTP={putData.ltp}
                 atmCallLTP={atmCallData.ltp}
                 atmPutLTP={atmPutData.ltp}
+                atmStrike={atmStrike}
                 spreadRatio={spreadRatio}
                 onPlaceOrder={onPlaceOrder}
                 isLoggedIn={isLoggedIn}

@@ -10,6 +10,7 @@ function OptionRow({
   putLTP,
   atmCallLTP,
   atmPutLTP,
+  atmStrike,
   spreadRatio,
   onPlaceOrder,
   isLoggedIn 
@@ -112,8 +113,7 @@ function OptionRow({
       return;
     }
     
-    // Get ATM symbol (construct it from current strike)
-    const atmStrike = Math.round(strike / 50) * 50;  // Assuming 50 point intervals
+    // Get ATM symbol using the passed atmStrike prop
     const atmCallSymbol = callSymbol.replace(`${strike}CE`, `${atmStrike}CE`);
     
     // Buy ATM
@@ -155,8 +155,7 @@ function OptionRow({
       return;
     }
     
-    // Get ATM symbol
-    const atmStrike = Math.round(strike / 50) * 50;
+    // Get ATM symbol using the passed atmStrike prop
     const atmPutSymbol = putSymbol.replace(`${strike}PE`, `${atmStrike}PE`);
     
     // Buy ATM
@@ -204,8 +203,8 @@ function OptionRow({
           {callLTP > 0 ? callLTP.toFixed(2) : '--'}
         </div>
         
-        <div className={`premium-display ${!isATM && callCombinedPremium > 0 ? 'active' : ''}`}>
-          {!isATM && callCombinedPremium > 0 ? callCombinedPremium.toFixed(2) : '--'}
+        <div className={`premium-display ${!isATM && callCombinedPremium !== 0 ? 'active' : ''}`}>
+          {!isATM && callCombinedPremium !== 0 ? callCombinedPremium.toFixed(2) : '--'}
         </div>
         
         <div className="action-buttons">
@@ -271,8 +270,8 @@ function OptionRow({
           </button>
         </div>
         
-        <div className={`premium-display ${!isATM && putCombinedPremium > 0 ? 'active' : ''}`}>
-          {!isATM && putCombinedPremium > 0 ? putCombinedPremium.toFixed(2) : '--'}
+        <div className={`premium-display ${!isATM && putCombinedPremium !== 0 ? 'active' : ''}`}>
+          {!isATM && putCombinedPremium !== 0 ? putCombinedPremium.toFixed(2) : '--'}
         </div>
         
         <div className={`ltp-display ${putLTP > 0 ? 'active' : ''}`}>

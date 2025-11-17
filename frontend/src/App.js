@@ -31,10 +31,17 @@ function App() {
         const message = JSON.parse(event.data);
         
         if (message.type === 'market_data') {
-          console.log('Received market data:', message.data);
+          const data = message.data;
+          console.log('Received market data:', {
+            security_id: data.security_id,
+            display_symbol: data.display_symbol,
+            ltp: data.ltp
+          });
+          
+          // Store by display symbol (e.g., "23700CE") for easy lookup
           setMarketData(prev => ({
             ...prev,
-            [message.data.security_id]: message.data
+            [data.display_symbol || data.security_id]: data
           }));
         }
       };

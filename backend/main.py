@@ -14,6 +14,7 @@ from models import (
 )
 from shoonya_client import shoonya_client
 from dhan_client import dhan_client
+from instrument_master import instrument_master
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -52,6 +53,9 @@ active_connections: List[WebSocket] = []
 
 # Store latest market data
 market_data_cache: Dict[str, Dict[str, Any]] = {}
+
+# Store security ID to display symbol mapping (e.g., "52175" -> "23700CE")
+security_id_to_display: Dict[str, str] = {}
 
 
 class ConnectionManager:
@@ -92,22 +96,29 @@ async def handle_dhan_data(data: Dict[str, Any]):
     """Handle incoming data from Dhan WebSocket"""
     try:
         # Extract relevant data
-        security_id = data.get("SecurityId", "")
+        security_id = str(data.get("SecurityId", ""))
         ltp = data.get("LTP", 0)
         
-        # Update cache
-        market_data_cache[str(security_id)] = {
+        # Get display symbol (e.g., "23700CE") if mapped
+        display_symbol = security_id_to_display.get(security_id, security_id)
+        
+        market_data = {
             "security_id": security_id,
+            "display_symbol": display_symbol,
             "ltp": ltp,
             "volume": data.get("Volume", 0),
             "oi": data.get("OpenInterest", 0),
             "timestamp": data.get("Timestamp", "")
         }
         
+        # Update cache with both keys for flexibility
+        market_data_cache[security_id] = market_data
+        market_data_cache[display_symbol] = market_data
+        
         # Broadcast to all connected frontend clients
         await manager.broadcast({
             "type": "market_data",
-            "data": market_data_cache[str(security_id)]
+            "data": market_data
         })
         
     except Exception as e:
@@ -292,11 +303,51 @@ async def get_market_data():
     }
 
 
+@app.get("/api/option-chain-security-ids")
+async def get_option_chain_security_ids(symbol: str, expiry: str, strikes: str):
+    """
+    Get security IDs for an option chain
+    
+    Args:
+        symbol: Base symbol (e.g., "NIFTY")
+        expiry: Expiry date (e.g., "26DEC25" or "26-Dec-2024")
+        strikes: Comma-separated strike prices (e.g., "23700,23750,23800")
+    
+    Returns:
+        Mapping of display symbols (e.g., "23700CE") to security IDs
+    """
+    try:
+        # Parse strikes from comma-separated string
+        strike_list = [int(s.strip()) for s in strikes.split(',')]
+        
+        # Get security IDs from instrument master
+        security_id_map = instrument_master.get_option_chain_security_ids(
+            symbol=symbol,
+            expiry=expiry,
+            strikes=strike_list
+        )
+        
+        # Also update the global reverse mapping for data broadcasting
+        global security_id_to_display
+        for display_symbol, security_id in security_id_map.items():
+            security_id_to_display[security_id] = display_symbol
+        
+        logger.info(f"Mapped {len(security_id_map)} option contracts for {symbol} {expiry}")
+        
+        return {
+            "status": "success",
+            "data": security_id_map,
+            "count": len(security_id_map)
+        }
+    except Exception as e:
+        logger.error(f"Get option chain security IDs error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.get("/api/search-instruments")
 async def search_instruments(keyword: str, limit: int = 20):
     """Search for instruments by keyword"""
     try:
-        from instrument_master import instrument_master
         results = instrument_master.search_instruments(keyword, limit)
         return {
             "status": "success",

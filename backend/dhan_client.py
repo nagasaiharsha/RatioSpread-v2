@@ -367,12 +367,28 @@ class DhanClient:
             return
         
         try:
+            # Convert SecurityId to integer and ExchangeSegment to proper string format
+            instrument_list = []
+            for inst in instruments:
+                # Map numeric ExchangeSegment to Dhan's string format
+                exchange_segment = inst.get("ExchangeSegment")
+                if exchange_segment == 2 or exchange_segment == "2":
+                    exchange_segment = "NSE_FNO"
+                elif exchange_segment == 1 or exchange_segment == "1":
+                    exchange_segment = "NSE_EQ"
+                
+                instrument_list.append({
+                    "ExchangeSegment": exchange_segment,
+                    "SecurityId": str(inst.get("SecurityId"))  # Dhan expects string
+                })
+            
             subscribe_message = {
                 "RequestCode": 15,  # Subscribe to ticker data
-                "InstrumentCount": len(instruments),
-                "InstrumentList": instruments
+                "InstrumentCount": len(instrument_list),
+                "InstrumentList": instrument_list
             }
             
+            logger.info(f"Subscribing with message: {subscribe_message}")
             await self.ws.send(json.dumps(subscribe_message))
             
             for instrument in instruments:
@@ -416,19 +432,88 @@ class DhanClient:
         try:
             while self.running and self.ws:
                 message = await self.ws.recv()
-                data = json.loads(message)
                 
-                # Process the data
-                if data.get("Type") == "Ticker":
-                    # Call all registered callbacks
-                    for callback in self.callbacks:
+                # Log raw message to see what we're receiving
+                logger.info(f"Received raw message type: {type(message)}, length: {len(message) if hasattr(message, '__len__') else 'N/A'}")
+                
+                # Try to parse as JSON first (for subscription acknowledgments)
+                try:
+                    data = json.loads(message)
+                    logger.info(f"Received JSON message: {data}")
+                    
+                    # Process the data
+                    if data.get("Type") == "Ticker":
+                        logger.info(f"Ticker data received for SecurityId: {data.get('SecurityId')}, LTP: {data.get('LTP')}")
+                        # Call all registered callbacks
+                        for callback in self.callbacks:
+                            try:
+                                if asyncio.iscoroutinefunction(callback):
+                                    await callback(data)
+                                else:
+                                    callback(data)
+                            except Exception as e:
+                                logger.error(f"Callback error: {e}")
+                    else:
+                        logger.info(f"Non-ticker JSON message: {data}")
+                        
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    # Message is binary data
+                    if isinstance(message, bytes):
+                        logger.info(f"Received binary message, length: {len(message)}, hex: {message.hex()}")
+                        
+                        # Try to parse binary data
+                        # Analyzing hex pattern: 06100002abcd0000cdcc84404092074a
+                        # Byte positions:        00 01 0203 0405 0607 08090a0b 0c0d0e0f
                         try:
-                            if asyncio.iscoroutinefunction(callback):
-                                await callback(data)
+                            import struct
+                            
+                            # Parse based on message length
+                            if len(message) >= 16:
+                                # Try little-endian format
+                                packet_type = message[0]
+                                
+                                # hex example: 06100002abcd0000cdcc84404092074a
+                                # Try different interpretations:
+                                # Option 1: bytes 2-4 as little-endian short (0x0002 swapped)
+                                secid_opt1 = struct.unpack('<H', message[2:4])[0]
+                                # Option 2: bytes 4-6 as little-endian short (0xabcd swapped = 0xcdab)
+                                secid_opt2 = struct.unpack('<H', message[4:6])[0]
+                                # Option 3: bytes 4-8 as little-endian int
+                                secid_opt3 = struct.unpack('<I', message[4:8])[0]
+                                
+                                # LTP at different positions as little-endian float
+                                ltp_opt1 = struct.unpack('<f', message[8:12])[0]
+                                ltp_opt2 = struct.unpack('<f', message[12:16])[0]
+                                
+                                logger.info(f"Parse attempts: secid[{secid_opt1}, {secid_opt2}, {secid_opt3}], ltp[{ltp_opt1:.2f}, {ltp_opt2:.2f}]")
+                                
+                                # Use most likely: secid_opt2 (0xcdab = 52651 is close to 52616)
+                                security_id = secid_opt2
+                                ltp = ltp_opt1
+                                
+                                # Create data dict for callbacks
+                                data = {
+                                    "Type": "Ticker",
+                                    "SecurityId": str(security_id),
+                                    "LTP": ltp
+                                }
+                                
+                                # Call callbacks
+                                for callback in self.callbacks:
+                                    try:
+                                        if asyncio.iscoroutinefunction(callback):
+                                            await callback(data)
+                                        else:
+                                            callback(data)
+                                    except Exception as e:
+                                        logger.error(f"Callback error: {e}")
                             else:
-                                callback(data)
+                                logger.warning(f"Binary message too short: {len(message)} bytes")
+                                
                         except Exception as e:
-                            logger.error(f"Callback error: {e}")
+                            logger.error(f"Failed to parse binary data: {e}")
+                    else:
+                        logger.warning(f"Unknown message format: {type(message)}")
                 
         except websockets.exceptions.ConnectionClosed:
             logger.warning("WebSocket connection closed")

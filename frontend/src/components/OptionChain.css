@@ -55,6 +55,27 @@
   min-width: 120px;
 }
 
+.loading-indicator {
+  padding: 10px 15px;
+  background: #ffa726;
+  color: white;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 120px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
 .option-chain-table {
   display: flex;
   flex-direction: column;
