@@ -11,19 +11,20 @@ function OptionRow({
   atmCallLTP,
   atmPutLTP,
   atmStrike,
-  spreadRatio,
   onPlaceOrder,
   isLoggedIn 
 }) {
   const [callLots, setCallLots] = useState(1);
   const [putLots, setPutLots] = useState(1);
+  const [callSpreadRatio, setCallSpreadRatio] = useState(5);  // Individual ratio for call
+  const [putSpreadRatio, setPutSpreadRatio] = useState(5);    // Individual ratio for put
   
   // NIFTY lot size is 75
   const LOT_SIZE = 75;
   
   // Calculate combined premium: ATM_LTP - (SpreadRatio * OTM_LTP)
-  const callCombinedPremium = isATM ? 0 : (atmCallLTP - (spreadRatio * callLTP));
-  const putCombinedPremium = isATM ? 0 : (atmPutLTP - (spreadRatio * putLTP));
+  const callCombinedPremium = isATM ? 0 : (atmCallLTP - (callSpreadRatio * callLTP));
+  const putCombinedPremium = isATM ? 0 : (atmPutLTP - (putSpreadRatio * putLTP));
 
   const handleBuyCall = () => {
     if (!isLoggedIn) {
@@ -127,12 +128,12 @@ function OptionRow({
       order_type: 'MKT'
     };
     
-    // Sell OTM (spreadRatio times)
+    // Sell OTM (callSpreadRatio times)
     const sellOTMOrder = {
       exchange: 'NFO',
       tradingsymbol: callSymbol,
       transaction_type: 'S',
-      quantity: callLots * spreadRatio * LOT_SIZE,
+      quantity: callLots * callSpreadRatio * LOT_SIZE,
       price: 0,
       product: 'NRML',
       order_type: 'MKT'
@@ -169,12 +170,12 @@ function OptionRow({
       order_type: 'MKT'
     };
     
-    // Sell OTM (spreadRatio times)
+    // Sell OTM (putSpreadRatio times)
     const sellOTMOrder = {
       exchange: 'NFO',
       tradingsymbol: putSymbol,
       transaction_type: 'S',
-      quantity: putLots * spreadRatio * LOT_SIZE,
+      quantity: putLots * putSpreadRatio * LOT_SIZE,
       price: 0,
       product: 'NRML',
       order_type: 'MKT'
@@ -207,6 +208,16 @@ function OptionRow({
           {!isATM && callCombinedPremium !== 0 ? callCombinedPremium.toFixed(2) : '--'}
         </div>
         
+        <div className="ratio-input-container">
+          <input 
+            type="number" 
+            min="1" 
+            value={callSpreadRatio}
+            onChange={(e) => setCallSpreadRatio(parseInt(e.target.value) || 5)}
+            className="ratio-input"
+          />
+        </div>
+        
         <div className="action-buttons">
           <button 
             className="buy-button"
@@ -227,7 +238,7 @@ function OptionRow({
               className="spread-button"
               onClick={handleSpreadRatioCall}
               disabled={!isLoggedIn}
-              title={`Buy ${callLots} lot ATM, Sell ${callLots * spreadRatio} lots OTM`}
+              title={`Buy ${callLots} lot ATM, Sell ${callLots * callSpreadRatio} lots OTM`}
             >
               SR-E
             </button>
@@ -249,7 +260,7 @@ function OptionRow({
               className="spread-button"
               onClick={handleSpreadRatioPut}
               disabled={!isLoggedIn}
-              title={`Buy ${putLots} lot ATM, Sell ${putLots * spreadRatio} lots OTM`}
+              title={`Buy ${putLots} lot ATM, Sell ${putLots * putSpreadRatio} lots OTM`}
             >
               SR-E
             </button>
@@ -268,6 +279,16 @@ function OptionRow({
           >
             S
           </button>
+        </div>
+        
+        <div className="ratio-input-container">
+          <input 
+            type="number" 
+            min="1" 
+            value={putSpreadRatio}
+            onChange={(e) => setPutSpreadRatio(parseInt(e.target.value) || 5)}
+            className="ratio-input"
+          />
         </div>
         
         <div className={`premium-display ${!isATM && putCombinedPremium !== 0 ? 'active' : ''}`}>

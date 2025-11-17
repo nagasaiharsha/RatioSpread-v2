@@ -6,8 +6,7 @@ function Header({ isLoggedIn, onLogin }) {
     <header className="header">
       <div className="header-content">
         <div className="header-left">
-          <h1 className="header-title">📊 Option Trading System</h1>
-          <p className="header-subtitle">Ratio Spread Strategy Platform</p>
+          <h1 className="header-title">📊 Ratio Spread Option Trading System</h1>
         </div>
         
         <div className="header-right">

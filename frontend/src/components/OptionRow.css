@@ -23,14 +23,14 @@
 .call-side,
 .put-side {
   display: grid;
-  grid-template-columns: 80px 100px 100px 150px;
+  grid-template-columns: 80px 100px 100px 60px 150px;
   align-items: center;
   padding: 12px 20px;
   gap: 10px;
 }
 
 .put-side {
-  grid-template-columns: 150px 100px 100px 80px;
+  grid-template-columns: 150px 60px 100px 100px 80px;
 }
 
 .lots-input-container {
@@ -54,6 +54,30 @@
   outline: none;
   border-color: #667eea;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.ratio-input-container {
+  display: flex;
+  justify-content: center;
+}
+
+.ratio-input {
+  width: 50px;
+  padding: 6px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  transition: all 0.3s ease;
+  background: #fff;
+}
+
+.ratio-input:focus {
+  outline: none;
+  border-color: #ff9800;
+  box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.1);
 }
 
 .ltp-display {

@@ -10,7 +10,6 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
   const [symbol, setSymbol] = useState('NIFTY');
   const [expiry, setExpiry] = useState('26DEC25');  // Updated to current expiry
   const [strikes, setStrikes] = useState([]);
-  const [spreadRatio, setSpreadRatio] = useState(5);  // Default spread ratio
   const [securityIdMap, setSecurityIdMap] = useState({});  // Maps display symbols to security IDs
   const [isLoadingSecurityIds, setIsLoadingSecurityIds] = useState(false);
 
@@ -125,18 +124,6 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
           <label>ATM Strike:</label>
           <div className="atm-display">{getATMStrike()}</div>
         </div>
-        
-        <div className="control-group">
-          <label>Spread Ratio:</label>
-          <input 
-            type="number" 
-            value={spreadRatio}
-            onChange={(e) => setSpreadRatio(parseInt(e.target.value) || 5)}
-            className="control-input"
-            min="1"
-            step="1"
-          />
-        </div>
 
         {isLoadingSecurityIds && (
           <div className="control-group">
@@ -164,6 +151,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
             <span className="col-lots">Lots</span>
             <span className="col-ltp">LTP</span>
             <span className="col-premium">Premium</span>
+            <span className="col-ratio">Ratio</span>
             <span className="col-actions">Action</span>
           </div>
           <div className="strike-subheader">
@@ -171,6 +159,7 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
           </div>
           <div className="put-side-subheader">
             <span className="col-actions">Action</span>
+            <span className="col-ratio">Ratio</span>
             <span className="col-premium">Premium</span>
             <span className="col-ltp">LTP</span>
             <span className="col-lots">Lots</span>
@@ -204,7 +193,6 @@ function OptionChain({ marketData, onPlaceOrder, subscribeToInstruments, isLogge
                 atmCallLTP={atmCallData.ltp}
                 atmPutLTP={atmPutData.ltp}
                 atmStrike={atmStrike}
-                spreadRatio={spreadRatio}
                 onPlaceOrder={onPlaceOrder}
                 isLoggedIn={isLoggedIn}
               />
